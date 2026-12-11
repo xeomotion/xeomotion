@@ -1,4 +1,4 @@
-# Web de Stickvision
+# Web de Stickvision 1
 
 Página de ventas de Stickvision Pack, con el pago de Stripe ya conectado.
 
