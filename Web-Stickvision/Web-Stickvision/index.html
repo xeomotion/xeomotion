@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stickvision · Vídeos de stickman con IA, sin grabar ni editar</title>
+  <meta name="description" content="El personaje de Stickvision y el método para hacer sus vídeos con IA: historia, escenas, animación y bocadillos. Pago único.">
+  <meta name="theme-color" content="#070b18">
+  <meta property="og:title" content="Vídeos de stickman que paran el scroll, sin grabar ni editar">
+  <meta property="og:description" content="El personaje de Stickvision y el método para hacer sus vídeos con IA.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    document.documentElement.classList.add('js');
+    /* ── ✏️ Configuración rápida ─────────────────────────────────────────
+       checkoutUrl: pega aquí tu link de pago (Gumroad, Hotmart, Stripe...).
+       Mientras esté vacío, los botones de compra muestran un aviso.
+       topics: los 4 temas de la demo del chat. "video" e "img" deben ser
+       los mismos archivos que usa la tarjeta correspondiente de la galería. */
+    window.SITE = {
+      checkoutUrl: "https://buy.stripe.com/9B6aEX6Y45DKfml3vi8IU00",
+      topics: [
+        { prompt: 'Haz un vídeo Stickvision de esta idea: en un concurso de citas todas le explotan el globo', file: 'hay-match.mp4', dur: '34 s', video: 'assets/video/globos.mp4', img: 'assets/img/globos.jpg' },
+        { prompt: 'Haz un vídeo Stickvision de esta idea: en la obra del instituto le dan el papel de árbol', file: 'la-obra.mp4', dur: '35 s', video: 'assets/video/arbol.mp4', img: 'assets/img/arbol.jpg' },
+        { prompt: 'Haz un vídeo Stickvision de esta idea: en la cafetería nadie le deja sentarse', file: 'la-cafeteria.mp4', dur: '35 s', video: 'assets/video/cafeteria.mp4', img: 'assets/img/cafeteria.jpg' },
+      ],
+    };
+  </script>
+</head>
+<body>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- ───────────── Barra superior ───────────── -->
+  <header class="top" id="top">
+    <a class="logo" href="#top" aria-label="Stickvision">
+      <img class="star" src="assets/img/logo-star.png" alt="" width="352" height="176">
+      <span class="logo-t">Stick</span><span class="sel play"><i class="h h1"></i>vision<i class="h h2"></i></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Secciones">
+      <a href="#resultados">La cuenta</a>
+      <a href="#reels">Vídeos</a>
+      <a href="#pack">Qué incluye</a>
+      <a href="#comprar">Precio</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="btn btn-sm" href="#comprar" data-checkout>Quiero el método <b>19 €</b></a>
+  </header>
+
+  <main>
+    <!-- ───────────── Hero ───────────── -->
+    <section class="hero wrap" id="inicio">
+      <div class="hero-copy">
+        <p class="pill reveal"><span class="dot"></span> Para cuentas de historias con stickman</p>
+        <h1 class="reveal d1">Vídeos de stickman que paran el scroll, <span class="sel hero-sel"><i class="h h1"></i>sin grabar<i class="h h2"></i></span> ni editar.</h1>
+        <p class="lead reveal d2">Te llevas el personaje y el método: le dices una idea a tu IA y te devuelve el vídeo terminado, con historia, escenas, animación y bocadillos. Así se hacen todos los de <a class="ig-link" href="https://www.instagram.com/xeomotion/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>@xeomotion</a>.</p>
+
+        <div class="buy reveal d3">
+          <a class="btn btn-lg" href="#comprar" data-checkout>
+            <span>Quiero el método</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <div class="price-inline">
+            <span class="now">19 €</span><s class="was">49 €</s>
+            <small>pago único · sin suscripción</small>
+          </div>
+        </div>
+
+        <ul class="proof-line reveal d4">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>Un vídeo nuevo</b> cada día</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Descarga inmediata</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal d2">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <!-- Vídeo del móvil: se reproduce en bucle y sin sonido -->
+          <video class="phone-video" src="assets/video/nz-cita.mp4" poster="assets/img/nz-cita.jpg" autoplay muted loop playsinline preload="auto" aria-label="Fragmento de un vídeo de @stickzei: cita a ciegas"></video>
+        </div>
+        <div class="chip chip-a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> 1.975 seguidores</div>
+        <div class="chip-b bubble">¡Qué voz! Ya me estoy enamorando.</div>
+        <div class="chip-c bubble">…¿La podéis volver a subir? Por favor.</div>
+      </div>
+    </section>
+
+    <!-- ───────────── Cinta ───────────── -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Personaje propio</span><span>Historias de superación</span><span>3 actos que enganchan</span><span>Antes y ahora</span><span>100 ideas</span><span>Prompts exactos</span><span>Sin cámara</span><span>Sin dibujar</span>
+        <span>Personaje propio</span><span>Historias de superación</span><span>3 actos que enganchan</span><span>Antes y ahora</span><span>100 ideas</span><span>Prompts exactos</span><span>Sin cámara</span><span>Sin dibujar</span>
+      </div>
+    </div>
+
+    <!-- ───────────── La cuenta ───────────── -->
+    <section class="wrap section" id="resultados">
+      <p class="kicker reveal">La cuenta</p>
+      <h2 class="reveal d1">Esto sale de <span class="sel"><i class="h h1"></i>una sola frase<i class="h h2"></i></span>.</h2>
+      <div class="stats">
+        <div class="stat reveal">
+          <div class="num"><span data-count="1975" data-dec="0">1.975</span></div>
+          <p>seguidores en <a class="ig-text" href="https://www.instagram.com/xeomotion/" target="_blank" rel="noopener">@xeomotion</a></p>
+        </div>
+        <div class="stat reveal d1">
+          <div class="num"><span data-count="5.8" data-dec="1">5,8</span><em> M</em></div>
+          <p>de visitas (más de 5.845.000) en los vídeos del personaje</p>
+        </div>
+        <div class="stat reveal d2">
+          <div class="num"><span data-count="1320" data-dec="0">1.320</span><em> €</em></div>
+          <p>generados con la cuenta</p>
+        </div>
+      </div>
+      <div class="ig-cta reveal">
+        <div class="ig-btns">
+          <a class="ig-btn" href="https://www.instagram.com/xeomotion/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg><span>Ver la cuenta en Instagram</span><em>@xeomotion</em></a>
+          <a class="ig-btn" href="https://www.instagram.com/stickzei/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg><span>Ver la cuenta en Instagram</span><em>@stickzei</em></a>
+        </div>
+        <p class="fine">Mira los vídeos y los comentarios: son cuentas reales.</p>
+      </div>
+    </section>
+
+    <!-- ───────────── Galería ───────────── -->
+    <section class="section gallery" id="reels">
+      <div class="wrap">
+        <p class="kicker reveal">Hechos con Stickvision</p>
+        <h2 class="reveal d1">Toca uno y míralo con sonido.</h2>
+        <p class="sub reveal d2">Los tres primeros vienen dentro del pack como ejemplo. Los demás son vídeos reales de <a class="ig-text" href="https://www.instagram.com/xeomotion/" target="_blank" rel="noopener">@xeomotion</a> y <a class="ig-text" href="https://www.instagram.com/stickzei/" target="_blank" rel="noopener">@stickzei</a>: sin cámara, sin edición manual y siempre con el mismo personaje.</p>
+        <div class="car-nav" aria-label="Mover los vídeos">
+          <button class="car-btn" id="carPrev" type="button" aria-label="Vídeo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button class="car-btn" id="carNext" type="button" aria-label="Vídeo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="cards" role="list">
+        <button class="card reveal" role="listitem" data-video="assets/video/globos.mp4" data-title="¿Hay match? · Ejemplo del pack">
+          <img src="assets/img/globos.jpg" alt="Vídeo de ejemplo: ¿Hay match?" loading="lazy" width="720" height="1280">
+          <span class="views pack-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>En el pack</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">¿Hay match?</span>
+        </button>
+        <button class="card reveal d1" role="listitem" data-video="assets/video/arbol.mp4" data-title="La obra de teatro · Ejemplo del pack">
+          <img src="assets/img/arbol.jpg" alt="Vídeo de ejemplo: la obra de teatro" loading="lazy" width="720" height="1280">
+          <span class="views pack-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>En el pack</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">La obra de teatro</span>
+        </button>
+        <button class="card reveal d2" role="listitem" data-video="assets/video/cafeteria.mp4" data-title="La cafetería · Ejemplo del pack">
+          <img src="assets/img/cafeteria.jpg" alt="Vídeo de ejemplo: la cafetería" loading="lazy" width="720" height="1280">
+          <span class="views pack-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>En el pack</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">La cafetería</span>
+        </button>
+        <button class="card reveal d3" role="listitem" data-video="assets/video/saldrias.mp4" data-ig="https://www.instagram.com/xeomotion/reel/DgTGaqEIQnN/" data-title="¿Saldrías con él… por 1000 €?">
+          <img src="assets/img/saldrias.jpg" alt="Vídeo de la cuenta: ¿Saldrías con él por 1000 €?" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@xeomotion</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">¿Saldrías con él… por 1000 €?</span>
+        </button>
+        <button class="card reveal d1" role="listitem" data-video="assets/video/ascensor.mp4" data-ig="https://www.instagram.com/xeomotion/reel/DgNo76HIWFc/" data-title="¡Esperad! ¡Aguantad la puerta!">
+          <img src="assets/img/ascensor.jpg" alt="Vídeo de la cuenta: aguantad la puerta" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@xeomotion</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">¡Esperad! ¡Aguantad la puerta!</span>
+        </button>
+        <button class="card reveal d2" role="listitem" data-video="assets/video/match.mp4" data-ig="https://www.instagram.com/xeomotion/reel/DgLVP1do4tY/" data-title="¿Hay match? Hola, soy Dani—">
+          <img src="assets/img/match.jpg" alt="Vídeo de la cuenta: Hola, soy Dani" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@xeomotion</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">Hola, soy Dani—</span>
+        </button>
+        <button class="card reveal" role="listitem" data-video="assets/video/nz-metro.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="Oye… me encanta tu… · @stickzei">
+          <img src="assets/img/nz-metro.jpg" alt="Vídeo de @stickzei: Oye… me encanta tu…" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">Oye… me encanta tu…</span>
+        </button>
+        <button class="card reveal d1" role="listitem" data-video="assets/video/nz-cita.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="Cita a ciegas · @stickzei">
+          <img src="assets/img/nz-cita.jpg" alt="Vídeo de @stickzei: Cita a ciegas" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">Cita a ciegas</span>
+        </button>
+        <button class="card reveal d2" role="listitem" data-video="assets/video/nz-tornado.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="¿Me puedo cambiar de sitio? · @stickzei">
+          <img src="assets/img/nz-tornado.jpg" alt="Vídeo de @stickzei: ¿Me puedo cambiar de sitio?" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">¿Me puedo cambiar de sitio?</span>
+        </button>
+        <button class="card reveal d3" role="listitem" data-video="assets/video/nz-beso.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="La cámara del beso · @stickzei">
+          <img src="assets/img/nz-beso.jpg" alt="Vídeo de @stickzei: La cámara del beso" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">La cámara del beso</span>
+        </button>
+        <button class="card reveal" role="listitem" data-video="assets/video/nz-tarta.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="La sorpresa · @stickzei">
+          <img src="assets/img/nz-tarta.jpg" alt="Vídeo de @stickzei: La sorpresa" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">La sorpresa</span>
+        </button>
+        <button class="card reveal d1" role="listitem" data-video="assets/video/nz-fiesta.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="A quien le toque… · @stickzei">
+          <img src="assets/img/nz-fiesta.jpg" alt="Vídeo de @stickzei: A quien le toque…" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">A quien le toque…</span>
+        </button>
+        <button class="card reveal d2" role="listitem" data-video="assets/video/nz-graduacion.mp4" data-ig="https://www.instagram.com/stickzei/" data-title="La graduación · @stickzei">
+          <img src="assets/img/nz-graduacion.jpg" alt="Vídeo de @stickzei: La graduación" loading="lazy" width="720" height="1280">
+          <span class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@stickzei</span>
+          <span class="play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="card-t">La graduación</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ───────────── La estructura ───────────── -->
+    <section class="wrap section" id="historia">
+      <p class="kicker reveal">La fórmula</p>
+      <h2 class="reveal d1">La historia que <span class="sel"><i class="h h1"></i>siempre funciona<i class="h h2"></i></span>.</h2>
+      <p class="sub reveal d2">Todos los vídeos Stickvision siguen los mismos tres actos. La gente se reconoce en el primero y se queda hasta el final para ver el cambio.</p>
+      <div class="acts" id="acts">
+        <div class="acts-line" aria-hidden="true"><i id="actsFill"></i></div>
+        <article class="act reveal">
+          <div class="act-img"><img src="assets/img/acto1.jpg" alt="El golpe: le explotan el globo" width="540" height="960" loading="lazy"><span class="act-n">1</span></div>
+          <h3>El golpe</h3>
+          <p>Una escena del día a día en la que se ríen de él o le dicen que no. Termina con un pensamiento: <b>«...SE ACABÓ.»</b></p>
+        </article>
+        <article class="act reveal d1">
+          <div class="act-img"><img src="assets/img/acto2.jpg" alt="El cambio: el plan y el día 1" width="540" height="960" loading="lazy"><span class="act-n">2</span></div>
+          <h3>El cambio</h3>
+          <p>«ESA NOCHE», un plan en la pared y 4 ejercicios. El primer día falla, y mes a mes pasan las estaciones por la ventana.</p>
+        </article>
+        <article class="act reveal d2">
+          <div class="act-img"><img src="assets/img/acto3.jpg" alt="Antes y ahora" width="540" height="960" loading="lazy"><span class="act-n">3</span></div>
+          <h3>Antes | Ahora</h3>
+          <p>El cambio en una sola imagen: el mismo personaje, lado a lado, delgado y en forma.</p>
+        </article>
+        <article class="act reveal d3">
+          <div class="act-img"><img src="assets/img/acto4.jpg" alt="Un año después: él vuelve cambiado" width="540" height="960" loading="lazy"><span class="act-n">4</span></div>
+          <h3>Un año después</h3>
+          <p>La misma escena, con los papeles al revés. Él entra con su luz, ella se queda con «...» y llega la frase final.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────────── Qué hay dentro ───────────── -->
+    <section class="wrap section" id="pack">
+      <p class="kicker reveal">Qué hay dentro</p>
+      <h2 class="reveal d1">Siete carpetas. <span class="sel"><i class="h h1"></i>Todo el método<i class="h h2"></i></span>.</h2>
+      <div class="pack-grid">
+        <article class="pk pk-big reveal">
+          <span class="pk-n">01</span>
+          <h3>Kit Stickvision</h3>
+          <p>La guía de estilo, el reparto de personajes, las instrucciones para la IA (<b>INSTRUCCIONES_IA.md</b>) y 3 vídeos de ejemplo completos. Le pasas el archivo a Claude y sigue el estilo en cada vídeo.</p>
+          <ul class="pk-tags"><li>Guía de estilo</li><li>Reparto</li><li>Instrucciones para la IA</li><li>3 vídeos de ejemplo</li></ul>
+        </article>
+        <article class="pk reveal d1"><span class="pk-n">00</span><h3>Empieza aquí</h3><p>Qué es Stickvision, qué necesitas y tu primer vídeo en 5 pasos.</p></article>
+        <article class="pk reveal d2"><span class="pk-n">02</span><h3>Pack de Prompts</h3><p>Las frases exactas para pedir ideas, construir, corregir, sonido y publicar.</p></article>
+        <article class="pk reveal"><span class="pk-n">03</span><h3>100 Ideas</h3><p>Historias del día a día con su golpe, su giro un año después y su frase final.</p></article>
+        <article class="pk reveal d1"><span class="pk-n">04</span><h3>Checklist</h3><p>Todo lo que revisamos antes de subir cada vídeo.</p></article>
+        <article class="pk reveal d2"><span class="pk-n">05</span><h3>Mapa de Ingresos</h3><p>Siete formas reales de ganar dinero con tus vídeos y una plantilla para escribir a marcas.</p></article>
+        <article class="pk reveal d3"><span class="pk-n">06</span><h3>Haz Crecer tu Página</h3><p>Cómo publicar, cuándo hacerlo y cómo leer tus números.</p></article>
+      </div>
+    </section>
+
+    <!-- ───────────── Demo de chat ───────────── -->
+    <section class="wrap section demo" id="como">
+      <div class="demo-copy">
+        <p class="kicker reveal">Así se ve por dentro</p>
+        <h2 class="reveal d1">Tú eliges la historia. <span class="nw"><span class="sel"><i class="h h1"></i>Tu IA hace el resto<i class="h h2"></i></span>.</span></h2>
+        <p class="sub reveal d2">Con las instrucciones del kit, Claude escribe el guion en tres actos, elige los ejercicios, monta el antes y el ahora, pone el sonido y revisa el vídeo antes de dártelo. Tú solo das el visto bueno y lo subes.</p>
+        <div class="pick reveal d3" id="pick">
+          <p class="pick-t">Pruébalo: elige una historia</p>
+          <div class="pick-row" role="group" aria-label="Historias de ejemplo">
+            <button class="pick-b on" type="button" aria-pressed="true">¿Hay match?</button>
+            <button class="pick-b" type="button" aria-pressed="false">La obra de teatro</button>
+            <button class="pick-b" type="button" aria-pressed="false">La cafetería</button>
+          </div>
+          <button class="ghost" id="replay" type="button">↻ Verlo otra vez</button>
+        </div>
+      </div>
+
+      <div class="chat reveal d2" id="chat" aria-label="Demostración animada de una IA haciendo un vídeo Stickvision">
+        <div class="chat-bar"><i></i><i></i><i></i><span>Claude · Kit Stickvision</span></div>
+        <div class="chat-body">
+          <div class="msg me"><span id="typed"></span><span class="caret"></span></div>
+          <ul class="tasks" id="tasks">
+            <li>Lee INSTRUCCIONES_IA.md y el reparto</li>
+            <li>Escribe el guion en tres actos</li>
+            <li>Elige 4 ejercicios distintos</li>
+            <li>Monta el ANTES | AHORA y el año después</li>
+            <li>Pone el sonido y revisa el vídeo</li>
+          </ul>
+          <div class="msg ai" id="done">
+            <div class="done-in">
+              <div class="done-txt">
+                <p>Listo. Aquí tienes tu vídeo, preparado para subir.</p>
+                <div class="files">
+                  <span class="file"><b>▶</b> <span id="fileName">hay-match.mp4</span> <em id="fileDur">34 s</em></span>
+                  <span class="file"><b>▣</b> portada.jpg</span>
+                  <span class="file"><b>≡</b> texto-del-post.txt</span>
+                </div>
+              </div>
+              <button class="done-thumb" id="doneThumb" type="button" aria-label="Ver el vídeo terminado">
+                <img id="doneImg" src="assets/img/globos.jpg" alt="" width="720" height="1280" loading="lazy">
+                <span class="done-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="chat-note">Demostración acelerada. En la vida real tarda más, pero hace lo mismo.</p>
+      </div>
+    </section>
+
+    <!-- ───────────── Ahorro ───────────── -->
+    <section class="wrap section" id="ahorro">
+      <p class="kicker reveal">Lo que te ahorras</p>
+      <h2 class="reveal d1">Siete trabajos. <span class="sel"><i class="h h1"></i>Tú haces uno<i class="h h2"></i></span>.</h2>
+      <div class="versus">
+        <div class="vs-a reveal">
+          <h3>Empezando de cero</h3>
+          <ul>
+            <li><span>Inventar un personaje que se reconozca</span></li>
+            <li><span>Pensar la historia y el giro final</span></li>
+            <li><span>Dibujar cada escena y cada fondo</span></li>
+            <li><span>Animarla fotograma a fotograma</span></li>
+            <li><span>Buscar sonidos que encajen</span></li>
+            <li><span>Escribir el texto del post</span></li>
+            <li><span>Adivinar qué funciona y qué no</span></li>
+          </ul>
+        </div>
+        <div class="vs-b reveal d1">
+          <h3>Con Stickvision</h3>
+          <div class="prompt">“Haz un vídeo Stickvision de esta idea: la obra de teatro del instituto”</div>
+          <p>Claude hace los siete pasos con tu personaje y tu estilo. Tú revisas y subes.</p>
+          <ul class="checks">
+            <li>El personaje y el estilo ya están hechos</li>
+            <li>100 historias listas para usar</li>
+            <li>Sin cámara, sin dibujar y sin programar</li>
+          </ul>
+        </div>
+      </div>
+      <p class="only" id="only"><i aria-hidden="true"></i>Lo único que te queda: elegir la historia y dar el visto bueno.</p>
+    </section>
+
+    <!-- ───────────── Precio ───────────── -->
+    <section class="wrap section" id="comprar">
+      <p class="kicker center reveal">Precio</p>
+      <h2 class="center reveal d1">Todo Stickvision, <span class="sel"><i class="h h1"></i>en un solo pago<i class="h h2"></i></span>.</h2>
+      <div class="price-card reveal d2">
+        <div class="price-glow" aria-hidden="true"></div>
+        <div class="price-in">
+          <span class="badge">Precio de lanzamiento</span>
+          <div class="big"><span class="now">19</span><s class="was">49</s><span class="cur">EUR</span></div>
+          <p class="once">Pagas una vez y haces todos los vídeos que quieras. Sin suscripción.</p>
+          <ul class="incl">
+            <li>Kit Stickvision: guía de estilo, reparto e instrucciones para la IA</li>
+            <li>3 vídeos de ejemplo completos</li>
+            <li>Pack de Prompts</li>
+            <li>100 ideas con su giro y su frase final</li>
+            <li>Checklist antes de publicar</li>
+            <li>Mapa de Ingresos</li>
+            <li>Haz Crecer tu Página</li>
+          </ul>
+          <a class="btn btn-lg btn-block" href="#comprar" data-checkout>
+            <span>Quiero el método</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <ul class="mini">
+            <li>Pago seguro</li>
+            <li>Te llega al correo nada más pagar</li>
+            <li>No vemos los datos de tu tarjeta</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ✏️ Garantía: déjala solo si de verdad la ofreces; si no, borra este bloque -->
+      <div class="guarantee reveal">
+        <div class="g-n">7<small>días</small></div>
+        <div>
+          <h3>7 días para probarlo, sin riesgo</h3>
+          <p>Si en 7 días no consigues tu primer vídeo siguiendo la guía, te ayudamos hasta que salga. Y si aun así no sale, te devolvemos el dinero. Solo tienes que escribirnos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Preguntas ───────────── -->
+    <section class="wrap section narrow" id="preguntas">
+      <p class="kicker center reveal">Preguntas</p>
+      <h2 class="center reveal d1">Lo que te estás preguntando.</h2>
+      <div class="faq reveal d2">
+        <details><summary>¿Qué necesito para usarlo?</summary><div><p>Un móvil o un ordenador y Claude con un plan de pago, que es la IA que escribe y monta los vídeos. Ese plan no está incluido.</p></div></details>
+        <details><summary>¿Tengo que saber dibujar, animar o programar?</summary><div><p>No. Todo se pide en español normal. La IA dibuja, anima y monta; tú le dices qué cambiar.</p></div></details>
+        <details><summary>¿Lo puedo hacer desde el móvil?</summary><div><p>Sí. Puedes comprarlo, hacer los vídeos con Claude y subirlos, todo desde el móvil.</p></div></details>
+        <details><summary>¿Qué tipo de vídeos puedo hacer?</summary><div><p>Historias del día a día en tres actos: el golpe, el cambio y un año después. Tienes 100 ideas listas en el pack y prompts para crear las tuyas.</p></div></details>
+        <details><summary>¿Los vídeos que haga son míos?</summary><div><p>Sí. Puedes subirlos y ganar dinero con ellos. El pack en sí es para ti: no se puede compartir ni revender.</p></div></details>
+        <details><summary>¿Se publica solo?</summary><div><p>No. Te queda el vídeo en una carpeta y lo subes tú cuando quieras.</p></div></details>
+        <details><summary>¿Me garantizas que se haga viral?</summary><div><p>No, y desconfía de quien lo haga. El pack te da el personaje, el formato y la calidad. Las visualizaciones dependen de tus historias, tu constancia y el algoritmo.</p></div></details>
+        <details><summary>¿Y si no me funciona?</summary><div><p>Escríbenos dentro de los 7 días. Te ayudamos a sacar tu primer vídeo y, si aun así no sale, te devolvemos el dinero.</p></div></details>
+      </div>
+    </section>
+    <!-- ───────────── Cierre ───────────── -->
+    <section class="wrap final">
+      <div class="final-in reveal">
+        <h2>Tu próximo vídeo puede salir <span class="sel"><i class="h h1"></i>esta noche<i class="h h2"></i></span>.</h2>
+        <a class="btn btn-lg" href="#comprar" data-checkout>
+          <span>Quiero el método · 19 €</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <a class="logo" href="#top" aria-label="Stickvision"><img class="star" src="assets/img/logo-star.png" alt="" width="352" height="176"><span class="logo-t">Stick</span><span class="sel play"><i class="h h1"></i>vision<i class="h h2"></i></span></a>
+    <p><a class="ig-text" href="https://www.instagram.com/xeomotion/" target="_blank" rel="noopener">@xeomotion</a> · Contenido de calidad cada día.</p>
+    <p class="fine">Stickvision™. Este sitio no forma parte de Meta, Instagram ni TikTok, ni está respaldado por ellos. Los datos mostrados son de nuestra propia cuenta; los resultados de cada persona pueden variar.</p>
+  </footer>
+
+  <!-- Barra de compra fija en el móvil -->
+  <div class="sticky" id="sticky">
+    <div><b>19 €</b> <s>49 €</s> <small>pago único</small></div>
+    <a class="btn btn-sm" href="#comprar" data-checkout>Quiero el método</a>
+  </div>
+
+  <!-- Reproductor -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Reproductor">
+      <button class="modal-x" id="modalX" type="button" aria-label="Cerrar">×</button>
+      <video id="modalVideo" playsinline controls controlslist="nodownload" preload="none"></video>
+      <p id="modalTitle"></p>
+      <a class="modal-ig" id="modalIg" href="https://www.instagram.com/xeomotion/" target="_blank" rel="noopener">Verlo en Instagram ↗</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
